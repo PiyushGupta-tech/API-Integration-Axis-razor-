@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Invoice — Urbanrupee</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/invoice.css?v=3" />
+</head>
+<body>
+  <div class="invoice-page">
+    <div class="invoice-shell" id="invoiceShell">
+      <header class="invoice-top">
+        <img class="brand" src="/assets/urbanrupee-logo.png" alt="Urbanrupee" />
+        <div class="badge" id="statusBadge">Checking…</div>
+      </header>
+
+      <section class="hero">
+        <div class="hero-icon" id="heroIcon">
+          <div class="spinner"></div>
+        </div>
+        <h1 id="title">Preparing invoice…</h1>
+        <p id="subtitle">Please wait while we confirm your payment.</p>
+      </section>
+
+      <section class="meta-grid">
+        <div>
+          <span>Invoice no.</span>
+          <strong id="invoiceNo">—</strong>
+        </div>
+        <div>
+          <span>Date</span>
+          <strong id="invoiceDate">—</strong>
+        </div>
+        <div>
+          <span>Payment method</span>
+          <strong id="payMethod">—</strong>
+        </div>
+        <div>
+          <span>Transaction</span>
+          <strong id="txnId">—</strong>
+        </div>
+      </section>
+
+      <section class="parties">
+        <div>
+          <h3>Billed to</h3>
+          <p id="customerName">—</p>
+          <p class="muted" id="customerAddress">—</p>
+        </div>
+        <div>
+          <h3>Merchant</h3>
+          <p id="merchantName">Urbanrupee</p>
+          <p class="muted">Secure payments by Urbanrupee</p>
+        </div>
+      </section>
+
+      <table class="items">
+        <thead>
+          <tr>
+            <th>Description</th>
+            <th>Qty</th>
+            <th>Amount</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td id="itemName">Order items</td>
+            <td>1</td>
+            <td id="itemAmount">₹150.00</td>
+          </tr>
+          <tr>
+            <td>Delivery</td>
+            <td>1</td>
+            <td id="deliveryAmount">₹9.90</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <section class="totals">
+        <div><span>Subtotal</span><strong id="subtotal">₹150.00</strong></div>
+        <div><span>Delivery</span><strong id="delivery">₹9.90</strong></div>
+        <div class="grand"><span>Total paid</span><strong id="total">₹159.90</strong></div>
+      </section>
+
+      <footer class="invoice-actions">
+        <button type="button" class="btn ghost" id="printBtn">Download / Print</button>
+        <a class="btn solid" href="/">Back to checkout</a>
+      </footer>
+
+      <div class="powered">
+        <span>Powered by</span>
+        <img src="/assets/urbanrupee-logo.png" alt="Urbanrupee" />
+      </div>
+    </div>
+  </div>
+
+  <script src="/js/invoice.js?v=3"></script>
+</body>
+</html>

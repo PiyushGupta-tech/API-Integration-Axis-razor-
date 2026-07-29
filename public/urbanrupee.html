@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Urbanrupee Checkout</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/urbanrupee.css?v=6" />
+</head>
+<body>
+  <div class="page">
+    <div class="checkout-shell">
+      <aside class="sidebar">
+        <div class="merchant-badge">
+          <img src="/assets/urbanrupee-logo.png" alt="Urbanrupee" id="merchantLogo" />
+        </div>
+        <p style="margin:0;font-size:0.82rem;color:#64748b;" id="merchantNameLabel">Paying <strong id="merchantName" style="color:#0f172a;">Urbanrupee</strong></p>
+
+        <button type="button" class="total-pill" id="totalToggle">
+          <span>Total : <strong id="totalAmount">₹159.90</strong></span>
+          <svg class="chevron" viewBox="0 0 20 20" width="16" height="16"><path d="M5 7l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        </button>
+
+        <div class="order-breakdown" id="orderBreakdown" hidden>
+          <div><span>Subtotal</span><span id="subtotalAmount">₹150.00</span></div>
+          <div><span>Delivery</span><span id="deliveryAmount">₹9.90</span></div>
+        </div>
+
+        <div class="secure-block">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M12 3l8 3.2v5.4c0 5.2-3.6 9-8 10.6-4.4-1.6-8-5.4-8-10.6V6.2L12 3z" stroke="currentColor" stroke-width="1.8"/><path d="M9.2 12.1l1.9 1.9 3.8-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span>Your payment is processed on Urbanrupee’s secure checkout. Card &amp; bank details never leave this page unprotected.</span>
+        </div>
+
+        <div class="powered">
+          <span>Powered by</span>
+          <img src="/assets/urbanrupee-logo.png" alt="Urbanrupee" />
+        </div>
+      </aside>
+
+      <main class="main">
+        <h1>Payment Options</h1>
+
+        <div class="main-grid">
+          <nav class="methods" aria-label="Payment methods">
+            <p class="group-label">UPI Payment</p>
+            <button type="button" class="method active" data-method="upi">
+              <span class="rail"></span>
+              <span class="method-icon upi-icon"><i></i><i></i><i></i></span>
+              <span class="method-copy">
+                <strong>UPI</strong>
+                <small>Pay via UPI apps, number or ID</small>
+              </span>
+            </button>
+
+            <p class="group-label">Other Methods</p>
+            <button type="button" class="method" data-method="card">
+              <span class="rail"></span>
+              <span class="method-icon">
+                <svg class="card-glyph" viewBox="0 0 24 18" fill="none">
+                  <rect x="1" y="1" width="22" height="16" rx="2.5" stroke="#555" stroke-width="1.6"/>
+                  <path d="M1 6.5h22" stroke="#555" stroke-width="1.6"/>
+                  <path d="M5 12h5" stroke="#555" stroke-width="1.6" stroke-linecap="round"/>
+                </svg>
+              </span>
+              <span class="method-copy">
+                <strong>Debit/Credit Card</strong>
+                <span class="brand-row">
+                  <span class="visa">VISA</span>
+                  <span class="mc"><i></i><i></i></span>
+                  <span class="rupay">RuPay</span>
+                  <span class="more">+2</span>
+                </span>
+              </span>
+            </button>
+
+            <button type="button" class="method" data-method="netbanking">
+              <span class="rail"></span>
+              <span class="method-icon">
+                <svg class="bank-glyph" viewBox="0 0 24 18" fill="none">
+                  <path d="M12 1L22 6.5H2L12 1z" stroke="#555" stroke-width="1.5" stroke-linejoin="round"/>
+                  <path d="M4 8v6M9 8v6M15 8v6M20 8v6M2 15.5h20" stroke="#555" stroke-width="1.5" stroke-linecap="round"/>
+                </svg>
+              </span>
+              <span class="method-copy">
+                <strong>Net Banking</strong>
+                <span class="brand-row">
+                  <span class="bank-chip">HDFC</span>
+                  <span class="bank-chip">ICICI</span>
+                  <span class="bank-chip">SBI</span>
+                  <span class="more">+57</span>
+                </span>
+              </span>
+            </button>
+          </nav>
+
+          <section class="detail-pane">
+            <div class="pane" id="pane-upi">
+              <h2>Scan via any UPI app</h2>
+              <div class="app-row" aria-hidden="true">
+                <span class="app phonepe">P</span>
+                <span class="app gpay">G</span>
+                <span class="app paytm">Pay</span>
+                <span class="app bhim">B</span>
+                <span class="app upi">UPI</span>
+              </div>
+
+              <div class="qr-card">
+                <div class="qr-wrap" id="qrWrap">
+                  <div class="qr-loading" id="qrLoading">Generating secure QR…</div>
+                  <img id="qrImage" alt="UPI QR code" hidden />
+                  <div class="qr-center-logo" id="qrLogo" hidden><span>₹</span></div>
+                </div>
+                <div class="qr-expire" id="qrExpire">This QR will expire in <strong id="qrTimer">05:00</strong></div>
+              </div>
+
+              <div class="or-line"><span>or</span></div>
+
+              <label class="vpa-field">
+                <span>Enter UPI ID</span>
+                <div class="vpa-row">
+                  <input type="text" id="vpaInput" placeholder="username@upi" autocomplete="off" />
+                  <button type="button" class="pay-btn" id="collectPay">Verify &amp; Pay</button>
+                </div>
+              </label>
+
+              <a class="intent-link" id="intentLink" href="#" hidden>Pay using UPI app</a>
+            </div>
+
+            <div class="pane" id="pane-card" hidden>
+              <h2>Debit / Credit Card</h2>
+              <label class="field">
+                <span>Name on card</span>
+                <input id="cardName" type="text" value="PIYUSH GUPTA" placeholder="Cardholder name" autocomplete="cc-name" />
+              </label>
+              <label class="field">
+                <span>Card number</span>
+                <input id="cardNumber" type="text" inputmode="numeric" maxlength="19" value="" placeholder="•••• •••• •••• ••••" autocomplete="cc-number" />
+              </label>
+              <div class="two-col">
+                <label class="field">
+                  <span>Expiry (MM/YY)</span>
+                  <input id="cardExpiry" type="text" maxlength="5" value="" placeholder="MM/YY" autocomplete="cc-exp" />
+                </label>
+                <label class="field">
+                  <span>CVC</span>
+                  <input id="cardCvc" type="password" maxlength="4" value="" placeholder="CVC" autocomplete="cc-csc" />
+                </label>
+              </div>
+              <button type="button" class="pay-btn full" id="cardPay">Pay ₹159.90</button>
+            </div>
+
+            <div class="pane" id="pane-netbanking" hidden>
+              <h2>Net Banking</h2>
+              <p class="hint">Select your bank to continue on Urbanrupee</p>
+              <div class="bank-grid" id="bankGrid">
+                <button type="button" class="bank" data-bank="HDFC">HDFC</button>
+                <button type="button" class="bank" data-bank="ICIC">ICICI</button>
+                <button type="button" class="bank" data-bank="SBIN">SBI</button>
+                <button type="button" class="bank" data-bank="UTIB">Axis</button>
+                <button type="button" class="bank" data-bank="KKBK">Kotak</button>
+                <button type="button" class="bank" data-bank="YESB">Yes Bank</button>
+              </div>
+              <button type="button" class="pay-btn full" id="nbPay" disabled>Pay with Net Banking</button>
+            </div>
+
+            <p class="error" id="payError" hidden></p>
+          </section>
+        </div>
+      </main>
+    </div>
+
+    <div class="page-timeout" id="pageTimeout">
+      <svg viewBox="0 0 24 24" width="14" height="14"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 7v5l3 2" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>
+      This page will timeout in <strong id="pageTimer">05:00</strong> mins.
+    </div>
+  </div>
+
+  <!-- Mandatory OTP modal for card payments -->
+  <div class="otp-overlay" id="otpOverlay" hidden>
+    <div class="otp-modal" role="dialog" aria-modal="true" aria-labelledby="otpTitle">
+      <div class="otp-brand">
+        <img src="/assets/urbanrupee-logo.png" alt="Urbanrupee" />
+      </div>
+      <h2 id="otpTitle">OTP Verification</h2>
+      <p class="otp-sub">Enter the 6-digit OTP sent to your registered mobile to complete this card payment. Payment cannot succeed without OTP.</p>
+      <div class="otp-amount">Paying <strong id="otpAmount">₹159.90</strong></div>
+      <div class="otp-cardline">Card ending <strong id="otpCardLast4">••••</strong></div>
+
+      <label class="otp-field">
+        <span>One-Time Password</span>
+        <input id="otpInput" type="text" inputmode="numeric" maxlength="6" placeholder="••••••" autocomplete="one-time-code" />
+      </label>
+
+      <p class="otp-hint" id="otpHint">Enter the 6-digit OTP sent to your registered mobile.</p>
+      <p class="otp-error" id="otpError" hidden></p>
+      <p class="otp-attempts" id="otpAttempts">3 attempts left</p>
+
+      <button type="button" class="pay-btn full" id="otpSubmit">Verify OTP &amp; Pay</button>
+      <button type="button" class="otp-resend" id="otpResend">Resend OTP</button>
+      <button type="button" class="otp-cancel" id="otpCancel">Cancel</button>
+    </div>
+  </div>
+
+  <script src="/js/urbanrupee.js?v=4"></script>
+</body>
+</html>

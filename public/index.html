@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Checkout — Urbanrupee</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body>
+  <div class="app">
+    <div class="app-inner">
+      <header class="topbar">
+        <button type="button" class="link-btn" id="cancelBtn">Cancel</button>
+        <h1>Checkout</h1>
+        <span class="topbar-spacer"></span>
+      </header>
+
+      <div class="brand-strip">
+        <span>Secured by</span>
+        <img src="/assets/urbanrupee-logo.png" alt="Urbanrupee" />
+      </div>
+
+      <nav class="steps" aria-label="Checkout progress">
+        <div class="step" data-step="1">
+          <span class="step-dot">1</span>
+          <span class="step-label">Shipping</span>
+        </div>
+        <div class="step-line" id="line1"></div>
+        <div class="step" data-step="2">
+          <span class="step-dot">2</span>
+          <span class="step-label">Payment</span>
+        </div>
+        <div class="step-line" id="line2"></div>
+        <div class="step" data-step="3">
+          <span class="step-dot">3</span>
+          <span class="step-label">Review</span>
+        </div>
+      </nav>
+
+      <section class="panel" id="panel-shipping" hidden>
+        <div class="panel-scroll">
+          <h2 class="section-title">Shipping address</h2>
+          <p class="section-sub">Where should we deliver your order?</p>
+
+          <label class="field">
+            <span>Full name</span>
+            <input type="text" id="shipName" value="Hikmet Atçeken" autocomplete="name" />
+          </label>
+          <label class="field">
+            <span>Address</span>
+            <input type="text" id="shipAddress" value="1234 Street" autocomplete="street-address" />
+          </label>
+          <div class="field-row">
+            <label class="field">
+              <span>City</span>
+              <input type="text" id="shipCity" value="Mumbai" autocomplete="address-level2" />
+            </label>
+            <label class="field">
+              <span>PIN code</span>
+              <input type="text" id="shipPin" value="400001" inputmode="numeric" autocomplete="postal-code" />
+            </label>
+          </div>
+          <label class="field">
+            <span>Phone</span>
+            <input type="tel" id="shipPhone" value="9876543210" autocomplete="tel" />
+          </label>
+        </div>
+        <div class="panel-footer">
+          <button type="button" class="primary-btn" id="shippingContinue">Confirm and continue</button>
+        </div>
+      </section>
+
+      <section class="panel" id="panel-payment" hidden>
+        <div class="panel-scroll">
+          <h2 class="section-title">Choose a payment method</h2>
+          <p class="section-sub">You’ll complete payment securely on Urbanrupee checkout.</p>
+
+          <div class="pay-options" role="radiogroup" aria-label="Payment methods">
+            <label class="pay-option">
+              <input type="radio" name="payMethod" value="upi" checked />
+              <span class="pay-option-body">
+                <span class="pay-option-top">
+                  <span class="radio-visual"></span>
+                  <span class="pay-name">UPI</span>
+                  <span class="pay-logos"><span class="logo-chip upi">UPI</span></span>
+                </span>
+                <span class="pay-desc">QR, Intent &amp; UPI ID on Urbanrupee</span>
+              </span>
+            </label>
+
+            <label class="pay-option">
+              <input type="radio" name="payMethod" value="card" />
+              <span class="pay-option-body">
+                <span class="pay-option-top">
+                  <span class="radio-visual"></span>
+                  <span class="pay-name">Credit / Debit Card</span>
+                  <span class="pay-logos">
+                    <span class="card-logo visa">VISA</span>
+                    <span class="card-logo mc"><i></i><i></i></span>
+                  </span>
+                </span>
+                <span class="pay-desc">Visa, Mastercard, RuPay</span>
+              </span>
+            </label>
+
+            <label class="pay-option">
+              <input type="radio" name="payMethod" value="netbanking" />
+              <span class="pay-option-body">
+                <span class="pay-option-top">
+                  <span class="radio-visual"></span>
+                  <span class="pay-name">Net Banking</span>
+                  <span class="pay-logos"><span class="logo-chip bank">NB</span></span>
+                </span>
+                <span class="pay-desc">Pay from your bank account</span>
+              </span>
+            </label>
+          </div>
+
+          <label class="check-row">
+            <input type="checkbox" id="billingSame" checked />
+            <span>My billing address is the same as my shipping address.</span>
+          </label>
+        </div>
+        <div class="panel-footer">
+          <button type="button" class="primary-btn" id="paymentContinue">Confirm and continue</button>
+        </div>
+      </section>
+
+      <section class="panel" id="panel-review" hidden>
+        <div class="panel-scroll">
+          <div class="summary-box">
+            <div class="summary-row">
+              <span>Subtotal</span>
+              <span id="subtotalAmt">₹150.00</span>
+            </div>
+            <div class="summary-row">
+              <span>Delivery</span>
+              <span id="deliveryAmt">₹9.90</span>
+            </div>
+            <div class="summary-row total">
+              <span>Total</span>
+              <span id="totalAmt">₹159.90</span>
+            </div>
+          </div>
+
+          <h2 class="confirm-title">Please confirm and submit your order</h2>
+          <p class="legal">
+            By clicking submit order, you agree to
+            <a href="#">Terms of Use</a> and
+            <a href="#">Privacy Policy</a>. You’ll continue on
+            <strong>Urbanrupee</strong> to pay.
+          </p>
+
+          <div class="info-card">
+            <div class="info-card-head">
+              <strong>Payment</strong>
+              <button type="button" class="edit-link" data-goto="2">Edit</button>
+            </div>
+            <div class="info-card-body" id="reviewPayment">
+              <span class="logo-chip upi">UPI</span>
+              <div>
+                <div id="reviewPayName">UPI</div>
+                <small id="reviewPayMeta">Pay on Urbanrupee checkout</small>
+              </div>
+            </div>
+          </div>
+
+          <div class="info-card">
+            <div class="info-card-head">
+              <strong>Shipping address</strong>
+              <button type="button" class="edit-link" data-goto="1">Edit</button>
+            </div>
+            <div class="info-card-body stacked">
+              <div id="reviewShipName">Hikmet Atçeken</div>
+              <small id="reviewShipAddress">1234 Street</small>
+            </div>
+          </div>
+
+          <p class="error-msg" id="payError" hidden></p>
+        </div>
+        <div class="panel-footer">
+          <button type="button" class="primary-btn" id="submitOrder">Submit Order</button>
+          <div class="powered-bar" style="margin-top:12px;">
+            <span>Powered by</span>
+            <img src="/assets/urbanrupee-logo.png" alt="Urbanrupee" />
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script src="/js/checkout.js"></script>
+</body>
+</html>
