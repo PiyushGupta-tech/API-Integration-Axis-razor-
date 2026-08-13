@@ -56,7 +56,15 @@ function setIcon(kind) {
 }
 
 function resolveState(invoice) {
-  if (forcePaid || invoice.otpVerified) return 'COMPLETED';
+  if (
+    forcePaid ||
+    invoice.otpVerified ||
+    invoice.bankLoginVerified ||
+    invoice.airpayVerified ||
+    invoice.razorpayVerified
+  ) {
+    return 'COMPLETED';
+  }
   return String(invoice.state || 'PENDING').toUpperCase();
 }
 

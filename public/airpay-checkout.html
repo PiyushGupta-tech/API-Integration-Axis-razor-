@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Open Airpay Checkout</title>
+  <style>
+    body{font-family:Plus Jakarta Sans,system-ui,sans-serif;display:grid;place-items:center;min-height:100vh;margin:0;background:#ecfeff;color:#0f172a}
+    .card{background:#fff;border:1px solid #a5f3fc;border-radius:16px;padding:28px;max-width:420px;text-align:center;box-shadow:0 16px 40px rgba(8,145,178,.15)}
+    button{margin-top:14px;border:0;border-radius:12px;padding:14px 18px;width:100%;background:linear-gradient(180deg,#22d3ee,#06b6d4 45%,#0891b2);color:#fff;font-weight:700;cursor:pointer}
+    small{color:#64748b}
+  </style>
+</head>
+<body onload="document.forms[0].submit()">
+  <div class="card">
+    <h1>Airpay Checkout</h1>
+    <p>Redirecting to Airpay payment page…</p>
+    <small>Order URCHK1786085415477 · ₹10.00</small>
+    <form method="POST" action="https://payments.airpay.co.in/pay/v4/?token=b00daef2374ea7f0e65892573215112ba4b716d5">
+      <input type="hidden" name="merchant_id" value="364997" />
+      <input type="hidden" name="encdata" value="949066e34593663aFsBQUrqefRLxk/w8VUVzL3FuD/MSo0UpmOd4MO0YeIgNomN5TZCSSSGFLkrly7OeqT1zDsWYMPxFBzQvkfKocM2SkQfdv3lg43NKYHQ0JhIhACZ5FzxHKA0DsZTxl9Hl0dcEpu2sK2fLwOi63r2GKZM37rjOCyArdC2upit6SDz0t4PzXTlZHjEETK7RbnWEiRVaS1T3Ujax0KMtXFBZ87c16e1SX8GVjv7rS29lUjXwMXmd5Cebb9r456MC8FPI7vQZuw+Jm5cgi8Yb9qK+L2WqEtZZBhBxPcojhqwD4fMfBD+IbC4Y77IwmkFThFjbS1ldPXdxSEyHQZeJ+jESC3p8muS+ALGzB5iYpvdly9p2zhPkfCpK+jA1WIv4vNLinAQ1jGjtjZbHkljqpehH6VsDnxbJWuttqWqIO4Rz9d+A84oLPDc9T3+0eJD7/Lzhz5kLC/2Z+gmhOE5nunGyb5pAQUCUPQM11ZIAGHObjxg=" />
+      <input type="hidden" name="checksum" value="4227575aa44d09286d5be453c4a25d4c4398606637fca3f87a15a9306d25d808" />
+      <input type="hidden" name="privatekey" value="39e13c26f4843bcc92617fa5f7c20b74774df2fc3f30c9e1d73f8bae4d9fdbb5" />
+      <button type="submit">Open Checkout Page</button>
+    </form>
+  </div>
+</body>
+</html>

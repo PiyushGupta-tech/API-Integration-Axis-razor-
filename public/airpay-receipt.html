@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Airpay Receipt — Urbanrupee</title>
+  <script>
+    (function () {
+      var q = new URLSearchParams(location.search);
+      var orderId = q.get('orderid') || q.get('orderId') || '';
+      var paid = q.get('paid') || '1';
+      var amount = q.get('amount') || '';
+      var target = '/invoice.html?orderId=' + encodeURIComponent(orderId) + '&paid=' + encodeURIComponent(paid);
+      if (amount) target += '&amount=' + encodeURIComponent(amount);
+      location.replace(target);
+    })();
+  </script>
+</head>
+<body>
+  <p>Loading Urbanrupee receipt…</p>
+</body>
+</html>

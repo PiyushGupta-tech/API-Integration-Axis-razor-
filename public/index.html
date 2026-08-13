@@ -7,15 +7,34 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/css/styles.css" />
+  <link rel="stylesheet" href="/css/styles.css?v=8" />
+  <link rel="stylesheet" href="/css/rzp-fx.css?v=6" />
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem("ur-theme");
+        document.documentElement.setAttribute("data-theme", t === "dark" ? "dark" : "light");
+      } catch (e) {
+        document.documentElement.setAttribute("data-theme", "light");
+      }
+    })();
+  </script>
 </head>
 <body>
   <div class="app">
     <div class="app-inner">
       <header class="topbar">
-        <button type="button" class="link-btn" id="cancelBtn">Cancel</button>
+        <button type="button" class="link-btn" id="cancelBtn">Back</button>
         <h1>Checkout</h1>
-        <span class="topbar-spacer"></span>
+        <button type="button" class="theme-btn" id="themeToggle" aria-label="Switch theme" title="Light / Dark">
+          <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 14.5A8.5 8.5 0 1 1 9.5 3 7 7 0 0 0 21 14.5z"/>
+          </svg>
+          <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"/>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>
+          </svg>
+        </button>
       </header>
 
       <div class="brand-strip">
@@ -23,32 +42,58 @@
         <img src="/assets/urbanrupee-logo.png" alt="Urbanrupee" />
       </div>
 
-      <nav class="steps" aria-label="Checkout progress">
+      <nav class="steps" aria-label="Checkout progress" id="stepsNav">
         <div class="step" data-step="1">
           <span class="step-dot">1</span>
-          <span class="step-label">Shipping</span>
+          <span class="step-label">Details</span>
         </div>
         <div class="step-line" id="line1"></div>
         <div class="step" data-step="2">
           <span class="step-dot">2</span>
-          <span class="step-label">Payment</span>
+          <span class="step-label">Address</span>
         </div>
         <div class="step-line" id="line2"></div>
         <div class="step" data-step="3">
           <span class="step-dot">3</span>
-          <span class="step-label">Review</span>
+          <span class="step-label">Payment</span>
+        </div>
+        <div class="step-line" id="line3"></div>
+        <div class="step" data-step="4">
+          <span class="step-dot">4</span>
+          <span class="step-label">Pay</span>
         </div>
       </nav>
 
-      <section class="panel" id="panel-shipping" hidden>
+      <!-- 1. Details -->
+      <section class="panel" id="panel-details" hidden>
+        <div class="panel-scroll">
+          <h2 class="section-title">Your details</h2>
+          <p class="section-sub">Enter your Urbanrupee checkout details.</p>
+
+          <label class="field">
+            <span>Full name</span>
+            <input type="text" id="custName" value="Test User" autocomplete="name" />
+          </label>
+          <label class="field">
+            <span>Email</span>
+            <input type="email" id="custEmail" value="test@example.com" autocomplete="email" />
+          </label>
+          <label class="field">
+            <span>Phone</span>
+            <input type="tel" id="custPhone" value="9999999999" maxlength="10" autocomplete="tel" />
+          </label>
+        </div>
+        <div class="panel-footer">
+          <button type="button" class="primary-btn" id="detailsContinue">Continue to address</button>
+        </div>
+      </section>
+
+      <!-- 2. Address -->
+      <section class="panel" id="panel-address" hidden>
         <div class="panel-scroll">
           <h2 class="section-title">Shipping address</h2>
           <p class="section-sub">Where should we deliver your order?</p>
 
-          <label class="field">
-            <span>Full name</span>
-            <input type="text" id="shipName" value="Hikmet Atçeken" autocomplete="name" />
-          </label>
           <label class="field">
             <span>Address</span>
             <input type="text" id="shipAddress" value="1234 Street" autocomplete="street-address" />
@@ -63,20 +108,17 @@
               <input type="text" id="shipPin" value="400001" inputmode="numeric" autocomplete="postal-code" />
             </label>
           </div>
-          <label class="field">
-            <span>Phone</span>
-            <input type="tel" id="shipPhone" value="9876543210" autocomplete="tel" />
-          </label>
         </div>
         <div class="panel-footer">
-          <button type="button" class="primary-btn" id="shippingContinue">Confirm and continue</button>
+          <button type="button" class="primary-btn" id="addressContinue">Continue to payment</button>
         </div>
       </section>
 
+      <!-- 3. Payment method only (no inline UPI/card entry) -->
       <section class="panel" id="panel-payment" hidden>
         <div class="panel-scroll">
-          <h2 class="section-title">Choose a payment method</h2>
-          <p class="section-sub">You’ll complete payment securely on Urbanrupee checkout.</p>
+          <h2 class="section-title">Choose payment method</h2>
+          <p class="section-sub">You’ll continue on Urbanrupee checkout.</p>
 
           <div class="pay-options" role="radiogroup" aria-label="Payment methods">
             <label class="pay-option">
@@ -87,7 +129,7 @@
                   <span class="pay-name">UPI</span>
                   <span class="pay-logos"><span class="logo-chip upi">UPI</span></span>
                 </span>
-                <span class="pay-desc">QR, Intent &amp; UPI ID on Urbanrupee</span>
+                <span class="pay-desc">Pay with UPI on Urbanrupee</span>
               </span>
             </label>
 
@@ -102,7 +144,7 @@
                     <span class="card-logo mc"><i></i><i></i></span>
                   </span>
                 </span>
-                <span class="pay-desc">Visa, Mastercard, RuPay</span>
+                <span class="pay-desc">Pay with card on Urbanrupee</span>
               </span>
             </label>
 
@@ -111,24 +153,56 @@
               <span class="pay-option-body">
                 <span class="pay-option-top">
                   <span class="radio-visual"></span>
-                  <span class="pay-name">Net Banking</span>
-                  <span class="pay-logos"><span class="logo-chip bank">NB</span></span>
+                  <span class="pay-name">Netbanking</span>
+                  <span class="pay-logos"><span class="logo-chip bank">BANK</span></span>
                 </span>
-                <span class="pay-desc">Pay from your bank account</span>
+                <span class="pay-desc">All major banks on Urbanrupee</span>
+              </span>
+            </label>
+
+            <label class="pay-option">
+              <input type="radio" name="payMethod" value="emi" />
+              <span class="pay-option-body">
+                <span class="pay-option-top">
+                  <span class="radio-visual"></span>
+                  <span class="pay-name">EMI</span>
+                  <span class="pay-logos"><span class="logo-chip">EMI</span></span>
+                </span>
+                <span class="pay-desc">Save with EMI on Urbanrupee</span>
+              </span>
+            </label>
+
+            <label class="pay-option">
+              <input type="radio" name="payMethod" value="wallet" />
+              <span class="pay-option-body">
+                <span class="pay-option-top">
+                  <span class="radio-visual"></span>
+                  <span class="pay-name">Wallets</span>
+                  <span class="pay-logos"><span class="logo-chip">WALLET</span></span>
+                </span>
+                <span class="pay-desc">Paytm, PhonePe &amp; more</span>
+              </span>
+            </label>
+
+            <label class="pay-option">
+              <input type="radio" name="payMethod" value="paylater" />
+              <span class="pay-option-body">
+                <span class="pay-option-top">
+                  <span class="radio-visual"></span>
+                  <span class="pay-name">Pay later</span>
+                  <span class="pay-logos"><span class="logo-chip">LATER</span></span>
+                </span>
+                <span class="pay-desc">Easy checkout on Urbanrupee</span>
               </span>
             </label>
           </div>
-
-          <label class="check-row">
-            <input type="checkbox" id="billingSame" checked />
-            <span>My billing address is the same as my shipping address.</span>
-          </label>
         </div>
         <div class="panel-footer">
-          <button type="button" class="primary-btn" id="paymentContinue">Confirm and continue</button>
+          <button type="button" class="primary-btn" id="paymentContinue" hidden>Review order</button>
         </div>
       </section>
 
+      <!-- 4. Review → Pay opens Axis custom checkout -->
       <section class="panel" id="panel-review" hidden>
         <div class="panel-scroll">
           <div class="summary-box">
@@ -146,24 +220,32 @@
             </div>
           </div>
 
-          <h2 class="confirm-title">Please confirm and submit your order</h2>
+          <h2 class="confirm-title">Confirm and pay</h2>
           <p class="legal">
-            By clicking submit order, you agree to
-            <a href="#">Terms of Use</a> and
-            <a href="#">Privacy Policy</a>. You’ll continue on
-            <strong>Urbanrupee</strong> to pay.
+            Pay opens Urbanrupee checkout for the method you selected.
           </p>
 
           <div class="info-card">
             <div class="info-card-head">
+              <strong>Customer</strong>
+              <button type="button" class="edit-link" data-goto="1">Edit</button>
+            </div>
+            <div class="info-card-body stacked">
+              <div id="reviewCustName">Test User</div>
+              <small id="reviewCustMeta">test@example.com · 9999999999</small>
+            </div>
+          </div>
+
+          <div class="info-card">
+            <div class="info-card-head">
               <strong>Payment</strong>
-              <button type="button" class="edit-link" data-goto="2">Edit</button>
+              <button type="button" class="edit-link" data-goto="3">Edit</button>
             </div>
             <div class="info-card-body" id="reviewPayment">
               <span class="logo-chip upi">UPI</span>
               <div>
                 <div id="reviewPayName">UPI</div>
-                <small id="reviewPayMeta">Pay on Urbanrupee checkout</small>
+                <small id="reviewPayMeta">Urbanrupee checkout</small>
               </div>
             </div>
           </div>
@@ -171,10 +253,10 @@
           <div class="info-card">
             <div class="info-card-head">
               <strong>Shipping address</strong>
-              <button type="button" class="edit-link" data-goto="1">Edit</button>
+              <button type="button" class="edit-link" data-goto="2">Edit</button>
             </div>
             <div class="info-card-body stacked">
-              <div id="reviewShipName">Hikmet Atçeken</div>
+              <div id="reviewShipName">Test User</div>
               <small id="reviewShipAddress">1234 Street</small>
             </div>
           </div>
@@ -182,7 +264,7 @@
           <p class="error-msg" id="payError" hidden></p>
         </div>
         <div class="panel-footer">
-          <button type="button" class="primary-btn" id="submitOrder">Submit Order</button>
+          <button type="button" class="primary-btn" id="submitOrder">Pay with Urbanrupee</button>
           <div class="powered-bar" style="margin-top:12px;">
             <span>Powered by</span>
             <img src="/assets/urbanrupee-logo.png" alt="Urbanrupee" />
@@ -192,6 +274,28 @@
     </div>
   </div>
 
-  <script src="/js/checkout.js"></script>
+  <div class="rzp-fx" id="rzpFx" hidden>
+    <div class="rzp-stage">
+      <div class="rzp-coin" id="rzpFxCoin">
+        <div class="ur-spin-ring" aria-hidden="true"></div>
+        <div class="ur-logo-wrap">
+          <img src="/assets/urbanrupee-logo.png?v=6" alt="Urbanrupee" />
+        </div>
+      </div>
+      <div class="rzp-check" id="rzpFxCheck" hidden>
+        <svg viewBox="0 0 24 24" fill="none"><path d="M5 12.5l4.2 4.2L19 7.5" stroke="#10847e" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+      <div class="rzp-fx-copy">
+        <h2 id="rzpFxTitle">Processing payment</h2>
+        <p id="rzpFxSub">Powered by Urbanrupee</p>
+      </div>
+    </div>
+    <div class="rzp-fx-brand">
+      <img src="/assets/urbanrupee-logo.png?v=6" alt="Urbanrupee" />
+    </div>
+  </div>
+
+  <script src="/js/rzp-fx.js?v=3"></script>
+  <script src="/js/checkout.js?v=24"></script>
 </body>
 </html>

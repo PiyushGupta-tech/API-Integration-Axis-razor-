@@ -45,8 +45,9 @@ function formatTime(totalSeconds) {
   return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
 }
 
-function goInvoice(merchantOrderId) {
-  window.location.href = `/invoice.html?orderId=${encodeURIComponent(merchantOrderId)}`;
+function goInvoice(merchantOrderId, paid = true) {
+  const base = `/invoice.html?orderId=${encodeURIComponent(merchantOrderId)}`;
+  window.location.href = paid ? `${base}&paid=1` : base;
 }
 
 function startCountdowns(expireAt) {
@@ -403,31 +404,106 @@ els.nbPay.addEventListener('click', async () => {
   if (!state.bankId || state.paying) return;
   state.paying = true;
   els.nbPay.disabled = true;
-  els.nbPay.textContent = 'Processing…';
+  els.nbPay.textContent = 'Connecting…';
   showError('');
 
   try {
     const data = await createPayment('netbanking', { bankId: state.bankId });
-    if (data.redirectUrl) {
-      window.location.href = data.redirectUrl;
+    if (data.bankLoginRequired) {
+      openNbModal(data);
       return;
     }
-    if (data.intentUrl || data.qrData) {
-      setMethod('upi');
-      renderQr(data);
-      showError('Complete payment via UPI QR / app, then invoice will open.');
-      state.paying = false;
-      els.nbPay.disabled = false;
-      els.nbPay.textContent = 'Pay with Net Banking';
-      return;
-    }
-    goInvoice(data.merchantOrderId);
+    goInvoice(data.merchantOrderId, true);
   } catch (err) {
     showError(err.message);
     state.paying = false;
     els.nbPay.disabled = false;
-    els.nbPay.textContent = 'Pay with Net Banking';
+    els.nbPay.textContent = 'Continue to Bank Login';
   }
+});
+
+const BANK_NAMES = {
+  SBIN: 'SBI',
+  HDFC: 'HDFC',
+  ICIC: 'ICICI',
+  UTIB: 'Axis',
+  KKBK: 'Kotak',
+  YESB: 'Yes Bank',
+};
+
+function openNbModal(payData) {
+  state.otpOrderId = payData.merchantOrderId;
+  state.paying = true;
+  document.getElementById('nbAmount').textContent = money(payData.amount ?? 159.9);
+  document.getElementById('nbBankName').textContent =
+    BANK_NAMES[payData.bankId] || payData.bankId || state.bankId || 'Bank';
+  document.getElementById('nbUser').value = '';
+  document.getElementById('nbPass').value = '';
+  document.getElementById('nbError').hidden = true;
+  document.getElementById('nbOverlay').hidden = false;
+  setTimeout(() => document.getElementById('nbUser').focus(), 50);
+}
+
+function closeNbModal() {
+  document.getElementById('nbOverlay').hidden = true;
+  state.otpOrderId = null;
+  state.paying = false;
+  els.nbPay.disabled = false;
+  els.nbPay.textContent = 'Continue to Bank Login';
+}
+
+document.getElementById('nbCancel')?.addEventListener('click', () => {
+  closeNbModal();
+  showError('Bank login cancelled. Net banking requires login to complete payment.');
+});
+
+document.getElementById('nbSubmit')?.addEventListener('click', async () => {
+  if (!state.otpOrderId) return;
+  const username = document.getElementById('nbUser').value.trim();
+  const password = document.getElementById('nbPass').value.trim();
+  const errEl = document.getElementById('nbError');
+  if (!username || !password) {
+    errEl.hidden = false;
+    errEl.textContent = 'Enter username and password to continue.';
+    return;
+  }
+
+  const btn = document.getElementById('nbSubmit');
+  btn.disabled = true;
+  btn.textContent = 'Authorizing…';
+  errEl.hidden = true;
+
+  try {
+    const res = await fetch('/api/pay/verify-netbanking', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        merchantOrderId: state.otpOrderId,
+        username,
+        password,
+      }),
+    });
+    const data = await res.json();
+    if (!res.ok || !data.success) {
+      errEl.hidden = false;
+      errEl.textContent = data.message || 'Bank login failed';
+      btn.disabled = false;
+      btn.textContent = 'Submit & Pay';
+      return;
+    }
+    window.location.href =
+      data.invoiceUrl ||
+      `/invoice.html?orderId=${encodeURIComponent(state.otpOrderId)}&paid=1`;
+  } catch (err) {
+    errEl.hidden = false;
+    errEl.textContent = err.message || 'Bank login failed';
+    btn.disabled = false;
+    btn.textContent = 'Submit & Pay';
+  }
+});
+
+document.getElementById('nbPass')?.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') document.getElementById('nbSubmit').click();
 });
 
 document.getElementById('cardNumber').addEventListener('input', (e) => {

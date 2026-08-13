@@ -7,7 +7,17 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/css/urbanrupee.css?v=6" />
+  <link rel="stylesheet" href="/css/urbanrupee.css?v=9" />
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem("ur-theme");
+        document.documentElement.setAttribute("data-theme", t === "dark" ? "dark" : "light");
+      } catch (e) {
+        document.documentElement.setAttribute("data-theme", "light");
+      }
+    })();
+  </script>
 </head>
 <body>
   <div class="page">
@@ -16,7 +26,7 @@
         <div class="merchant-badge">
           <img src="/assets/urbanrupee-logo.png" alt="Urbanrupee" id="merchantLogo" />
         </div>
-        <p style="margin:0;font-size:0.82rem;color:#64748b;" id="merchantNameLabel">Paying <strong id="merchantName" style="color:#0f172a;">Urbanrupee</strong></p>
+        <p style="margin:0;font-size:0.82rem;color:var(--muted);" id="merchantNameLabel">Paying <strong id="merchantName" style="color:var(--ink);">Urbanrupee</strong></p>
 
         <button type="button" class="total-pill" id="totalToggle">
           <span>Total : <strong id="totalAmount">₹159.90</strong></span>
@@ -101,8 +111,8 @@
               <div class="app-row" aria-hidden="true">
                 <span class="app phonepe">P</span>
                 <span class="app gpay">G</span>
-                <span class="app paytm">Pay</span>
-                <span class="app bhim">B</span>
+                <img class="app-logo paytm-logo" src="/assets/logos/paytm.png?v=4" alt="Paytm" />
+                <img class="app-logo bhim-logo" src="/assets/logos/bhim.png?v=4" alt="BHIM" />
                 <span class="app upi">UPI</span>
               </div>
 
@@ -153,16 +163,16 @@
 
             <div class="pane" id="pane-netbanking" hidden>
               <h2>Net Banking</h2>
-              <p class="hint">Select your bank to continue on Urbanrupee</p>
+              <p class="hint">Select your bank, then sign in with sandbox credentials</p>
               <div class="bank-grid" id="bankGrid">
+                <button type="button" class="bank recommended" data-bank="SBIN">SBI <em>test</em></button>
                 <button type="button" class="bank" data-bank="HDFC">HDFC</button>
                 <button type="button" class="bank" data-bank="ICIC">ICICI</button>
-                <button type="button" class="bank" data-bank="SBIN">SBI</button>
                 <button type="button" class="bank" data-bank="UTIB">Axis</button>
                 <button type="button" class="bank" data-bank="KKBK">Kotak</button>
                 <button type="button" class="bank" data-bank="YESB">Yes Bank</button>
               </div>
-              <button type="button" class="pay-btn full" id="nbPay" disabled>Pay with Net Banking</button>
+              <button type="button" class="pay-btn full" id="nbPay" disabled>Continue to Bank Login</button>
             </div>
 
             <p class="error" id="payError" hidden></p>
@@ -203,6 +213,32 @@
     </div>
   </div>
 
-  <script src="/js/urbanrupee.js?v=4"></script>
+  <!-- Net banking login modal -->
+  <div class="otp-overlay" id="nbOverlay" hidden>
+    <div class="otp-modal nb-modal" role="dialog" aria-modal="true" aria-labelledby="nbTitle">
+      <div class="otp-brand">
+        <img src="/assets/urbanrupee-logo.png" alt="Urbanrupee" />
+      </div>
+      <h2 id="nbTitle">Bank Login</h2>
+      <p class="otp-sub">Sign in to your net banking account to authorize this payment.</p>
+      <div class="otp-amount">Paying <strong id="nbAmount">₹159.90</strong></div>
+      <div class="otp-cardline">Bank <strong id="nbBankName">SBI</strong></div>
+
+      <label class="otp-field">
+        <span>Username</span>
+        <input id="nbUser" type="text" autocomplete="username" placeholder="Username" />
+      </label>
+      <label class="otp-field">
+        <span>Password</span>
+        <input id="nbPass" type="password" autocomplete="current-password" placeholder="Password" />
+      </label>
+
+      <p class="otp-error" id="nbError" hidden></p>
+      <button type="button" class="pay-btn full" id="nbSubmit">Submit &amp; Pay</button>
+      <button type="button" class="otp-cancel" id="nbCancel">Cancel</button>
+    </div>
+  </div>
+
+  <script src="/js/urbanrupee.js?v=5"></script>
 </body>
 </html>

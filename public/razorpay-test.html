@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Axis Collection — Razorpay Test</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg0: #07111f;
+      --bg1: #0c1b33;
+      --accent: #1d4ed8;
+      --text: #e8eef8;
+      --muted: #94a3b8;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(900px 500px at 10% -10%, rgba(56, 189, 248, 0.22), transparent 55%),
+        radial-gradient(700px 420px at 100% 0%, rgba(29, 78, 216, 0.35), transparent 50%),
+        linear-gradient(160deg, var(--bg0), var(--bg1) 55%, #0a1628);
+      display: grid;
+      place-items: center;
+      padding: 24px;
+    }
+    .panel {
+      width: min(460px, 100%);
+      padding: 28px 24px;
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      border-radius: 20px;
+      background: rgba(8, 18, 36, 0.72);
+      backdrop-filter: blur(10px);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+    }
+    h1 {
+      margin: 0 0 6px;
+      font-size: 1.35rem;
+      letter-spacing: -0.02em;
+    }
+    .sub {
+      margin: 0 0 18px;
+      color: var(--muted);
+      font-size: 0.92rem;
+      line-height: 1.45;
+    }
+    .row {
+      display: flex;
+      gap: 10px;
+      align-items: end;
+      margin-bottom: 14px;
+    }
+    label {
+      display: grid;
+      gap: 6px;
+      flex: 1;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+    input {
+      width: 100%;
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      border-radius: 10px;
+      padding: 12px 12px;
+      background: rgba(5, 11, 20, 0.7);
+      color: var(--text);
+      font: inherit;
+      font-weight: 600;
+    }
+    .meta {
+      display: grid;
+      gap: 8px;
+      margin-bottom: 16px;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+    .meta strong { color: var(--text); font-weight: 600; word-break: break-all; }
+    .actions { display: grid; gap: 10px; }
+    button {
+      width: 100%;
+      border: 0;
+      border-radius: 12px;
+      padding: 14px 16px;
+      font: inherit;
+      font-weight: 700;
+      color: #fff;
+      cursor: pointer;
+      background: linear-gradient(180deg, #3b82f6, var(--accent));
+    }
+    button.secondary {
+      background: transparent;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      color: var(--text);
+    }
+    button:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+    #log {
+      margin-top: 16px;
+      background: #050b14;
+      color: #4ade80;
+      padding: 12px;
+      border-radius: 12px;
+      white-space: pre-wrap;
+      font-size: 0.78rem;
+      min-height: 72px;
+      max-height: 220px;
+      overflow: auto;
+      border: 1px solid rgba(74, 222, 128, 0.15);
+    }
+    code { color: #7dd3fc; }
+  </style>
+</head>
+<body>
+  <div class="panel">
+    <h1>Axis Collection — Razorpay</h1>
+    <p class="sub">
+      Create a fresh order here, then open UPI / Cards checkout.
+      Use <code>http://localhost:3000/razorpay-test.html</code>.
+    </p>
+
+    <div class="row">
+      <label>
+        Amount (INR)
+        <input id="amountInput" type="number" min="1" step="0.01" value="10.00" />
+      </label>
+    </div>
+
+    <div class="meta">
+      <div>Merchant order: <strong id="merchantLabel">—</strong></div>
+      <div>Razorpay order: <strong id="orderLabel">No order yet</strong></div>
+      <div>Amount: <strong id="amountLabel">₹10.00</strong></div>
+    </div>
+
+    <div class="actions">
+      <button id="createOrderBtn" class="secondary" type="button">Create / Regenerate Order</button>
+      <button id="rzp-button1" type="button" disabled>Pay (open checkout)</button>
+    </div>
+    <pre id="log"></pre>
+  </div>
+
+  <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+  <script>
+    function log(msg) {
+      var el = document.getElementById("log");
+      el.textContent += msg + "\n";
+      el.scrollTop = el.scrollHeight;
+      console.log(msg);
+    }
+
+    function moneyFromPaise(paise) {
+      return "₹" + (Number(paise || 0) / 100).toFixed(2);
+    }
+
+    function readAmountRupees() {
+      var n = Number(document.getElementById("amountInput").value);
+      if (!Number.isFinite(n) || n < 1) throw new Error("Enter amount ≥ 1.00 INR");
+      return n.toFixed(2);
+    }
+
+    var params = new URLSearchParams(location.search);
+    var merchantOrderId = params.get("orderId") || params.get("merchantOrderId") || "";
+    var createBtn = document.getElementById("createOrderBtn");
+    var payBtn = document.getElementById("rzp-button1");
+    var session = null;
+
+    function applySession(createdOrSession, isCreated) {
+      if (isCreated) {
+        merchantOrderId = createdOrSession.merchantOrderId;
+        history.replaceState({}, "", "?orderId=" + encodeURIComponent(merchantOrderId));
+        session = {
+          key_id: createdOrSession.key_id,
+          merchantOrderId: createdOrSession.merchantOrderId,
+          order_id: createdOrSession.order_id,
+          amount: createdOrSession.amount_paise,
+          currency: "INR",
+          customerName: "Test User",
+          email: "test@example.com",
+          contact: "9999999999",
+        };
+      } else {
+        session = createdOrSession;
+        merchantOrderId = session.merchantOrderId;
+      }
+
+      document.getElementById("merchantLabel").textContent = merchantOrderId || "—";
+      document.getElementById("orderLabel").textContent = session.order_id || "—";
+      document.getElementById("amountLabel").textContent = moneyFromPaise(session.amount);
+      document.getElementById("amountInput").value = (Number(session.amount) / 100).toFixed(2);
+      payBtn.textContent = "Pay " + moneyFromPaise(session.amount) + " (open checkout)";
+      payBtn.disabled = false;
+    }
+
+    async function createCheckout() {
+      var amount = readAmountRupees();
+      var res = await fetch("/api/razorpay/checkout?amount=" + encodeURIComponent(amount));
+      var data = await res.json();
+      if (!res.ok || data.status === "fail") {
+        throw new Error(data.message || "Failed to create Razorpay order");
+      }
+      return data;
+    }
+
+    async function loadSession(id) {
+      var res = await fetch("/api/razorpay/session/" + encodeURIComponent(id));
+      var data = await res.json();
+      if (!res.ok || !data.success) {
+        throw new Error(data.message || "Session not found");
+      }
+      return data;
+    }
+
+    async function createOrRegenerateOrder() {
+      createBtn.disabled = true;
+      payBtn.disabled = true;
+      try {
+        log("Creating Razorpay order…");
+        var created = await createCheckout();
+        applySession(created, true);
+        log("Created order " + created.order_id);
+        log("merchantOrderId " + created.merchantOrderId);
+        log("Ready — click Pay for UPI / Cards checkout");
+      } catch (err) {
+        log("ERROR: " + (err && err.message ? err.message : err));
+        alert(err && err.message ? err.message : "Create order failed");
+      } finally {
+        createBtn.disabled = false;
+        if (session && session.order_id) payBtn.disabled = false;
+      }
+    }
+
+    async function verifyAndReceipt(response) {
+      var res = await fetch("/api/razorpay/verify", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          razorpay_order_id: response.razorpay_order_id,
+          razorpay_payment_id: response.razorpay_payment_id,
+          razorpay_signature: response.razorpay_signature,
+          merchantOrderId: merchantOrderId,
+          amount: session && session.amount,
+        }),
+      });
+      var data = await res.json();
+      if (!res.ok || !data.success) {
+        throw new Error(data.message || "Verification failed");
+      }
+      return data;
+    }
+
+    createBtn.onclick = function (e) {
+      e.preventDefault();
+      createOrRegenerateOrder();
+    };
+
+    payBtn.onclick = async function (e) {
+      e.preventDefault();
+      payBtn.disabled = true;
+      try {
+        if (!session || !session.order_id || !session.key_id) {
+          await createOrRegenerateOrder();
+          if (!session || !session.order_id) return;
+        }
+
+        var callbackUrl =
+          window.location.origin +
+          "/razorpay/callback?merchantOrderId=" +
+          encodeURIComponent(merchantOrderId || session.merchantOrderId || "");
+
+        var options = {
+          key: session.key_id,
+          amount: String(session.amount),
+          currency: session.currency || "INR",
+          name: "UrbanRupee · Axis",
+          description: "Axis Collection smoke test",
+          order_id: session.order_id,
+          // After card/UPI (including bank OTP), Razorpay redirects here → Urbanrupee success invoice
+          callback_url: callbackUrl,
+          redirect: true,
+          handler: function (response) {
+            log(JSON.stringify(response, null, 2));
+            verifyAndReceipt(response)
+              .then(function (data) {
+                log("Verified — opening Urbanrupee receipt");
+                // Prefer relative path so Cursor/Simple Browser stays on localhost
+                location.replace(
+                  data.receipt_path ||
+                    "/invoice.html?orderId=" +
+                      encodeURIComponent(merchantOrderId) +
+                      "&paid=1"
+                );
+              })
+              .catch(function (err) {
+                log("VERIFY FAILED: " + err.message);
+                // Still open success page after a captured payment
+                location.replace(
+                  "/invoice.html?orderId=" +
+                    encodeURIComponent(merchantOrderId) +
+                    "&paid=1&payment_id=" +
+                    encodeURIComponent(response.razorpay_payment_id || "")
+                );
+              });
+          },
+          prefill: {
+            name: session.customerName || "Test User",
+            email: session.email || "test@example.com",
+            contact: session.contact || "9999999999",
+          },
+          theme: { color: "#1d4ed8" },
+          modal: {
+            ondismiss: function () {
+              log("Checkout dismissed");
+              payBtn.disabled = false;
+            },
+          },
+        };
+
+        var rzp1 = new Razorpay(options);
+        rzp1.on("payment.failed", function (resp) {
+          log("FAILED: " + JSON.stringify(resp.error, null, 2));
+          alert(
+            "Failed: " +
+              (resp.error && resp.error.description ? resp.error.description : "unknown")
+          );
+          payBtn.disabled = false;
+        });
+        rzp1.open();
+        payBtn.disabled = false;
+      } catch (err) {
+        log("ERROR: " + (err && err.message ? err.message : err));
+        alert(err && err.message ? err.message : "Unable to open checkout");
+        payBtn.disabled = false;
+      }
+    };
+
+    (async function prepare() {
+      try {
+        if (merchantOrderId) {
+          var existing = await loadSession(merchantOrderId);
+          applySession(existing, false);
+          log("Loaded existing order " + existing.order_id);
+          log("Use Create / Regenerate Order for a new one");
+          return;
+        }
+        document.getElementById("orderLabel").textContent = "No order yet";
+        log("Click Create / Regenerate Order, then Pay.");
+      } catch (err) {
+        log("Could not load existing order: " + (err && err.message ? err.message : err));
+        log("Click Create / Regenerate Order for a fresh order.");
+      }
+    })();
+  </script>
+</body>
+</html>

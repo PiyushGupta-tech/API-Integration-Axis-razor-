@@ -1,0 +1,799 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Urbanrupee Checkout</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/rzp-fx.css?v=6" />
+  <style>
+    :root {
+      --teal: #146e65;
+      --teal-dark: #0f5a53;
+      --ink: #111827;
+      --muted: #8b939c;
+      --line: #e7eaee;
+      --sheet: #fff;
+      --page: #d7ece9;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; min-height: 100%; }
+    body {
+      font-family: Inter, system-ui, sans-serif;
+      color: var(--ink);
+      background: #0b3d38;
+      min-height: 100dvh;
+      display: grid;
+      place-items: center;
+    }
+    button, input, select { font: inherit; color: inherit; }
+    input::placeholder { color: var(--muted); }
+    .phone {
+      width: min(430px, 100%);
+      height: 100dvh;
+      max-height: 100dvh;
+      background: var(--sheet);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 24px 80px rgba(0,0,0,.35);
+    }
+    .hero {
+      background: var(--teal);
+      color: #fff;
+      padding: 14px 16px 56px;
+      position: relative;
+      min-height: 168px;
+    }
+    .hero-top {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      position: relative;
+      z-index: 2;
+    }
+    .back {
+      width: 36px; height: 36px;
+      display: grid; place-items: center;
+      color: #fff; text-decoration: none;
+      border-radius: 999px;
+    }
+    .brand {
+      display: flex; align-items: center; gap: 8px;
+      font-weight: 800; font-size: 1.15rem; letter-spacing: -.03em;
+    }
+    .brand img {
+      width: 34px; height: 34px; object-fit: contain;
+      background: #fff; border-radius: 8px; padding: 3px;
+    }
+    .hero-art {
+      position: absolute; right: 8px; top: 8px;
+      width: 168px; height: 120px;
+      pointer-events: none;
+    }
+    .sheet {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      background: var(--sheet);
+      margin-top: -28px;
+      border-radius: 22px 22px 0 0;
+      padding: 22px 18px 24px;
+      position: relative;
+      z-index: 2;
+    }
+    .sheet-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 18px;
+    }
+    .sheet-head h1 {
+      margin: 0;
+      font-size: 1.35rem;
+      letter-spacing: -.03em;
+    }
+    .merchant { margin: 4px 0 0; color: var(--muted); font-size: .9rem; }
+    .profile {
+      width: 36px; height: 36px; border-radius: 999px;
+      background: #eceff3; color: #8a939c;
+      display: grid; place-items: center;
+    }
+    .opt {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 14px;
+      margin-bottom: 10px;
+      border: 1.5px solid var(--line);
+      border-radius: 12px;
+      background: #fff;
+      text-align: left;
+      cursor: pointer;
+    }
+    .opt[hidden] { display: none !important; }
+    #stepMethods,
+    #stepDetail,
+    .chosen { display: none !important; }
+    .opt.active { border-color: var(--teal); box-shadow: 0 0 0 1px var(--teal); }
+    .opt-ico {
+      width: 28px; color: var(--teal); display: grid; place-items: center;
+    }
+    .opt-ico svg { width: 24px; height: 24px; }
+    .opt strong { display: block; font-size: .98rem; }
+    .opt small { color: var(--muted); font-size: .78rem; }
+    .chev { margin-left: auto; color: #b0b7be; font-size: 1.2rem; }
+    .field { display: block; margin-bottom: 12px; font-size: .78rem; font-weight: 600; color: #4b5563; }
+    .field input, .field select {
+      width: 100%; margin-top: 6px; border: 1.5px solid var(--line);
+      border-radius: 10px; padding: 12px; background: #fff;
+    }
+    .card-number-wrap { position: relative; display: block; }
+    .card-number-wrap input { padding-right: 52px; }
+    .card-brand-mark {
+      position: absolute; right: 10px; top: 50%; transform: translateY(-50%);
+      height: 22px; width: 40px; display: grid; place-items: center;
+    }
+    .card-brand-mark img, .card-brand-mark .brand-other { display: none; max-height: 20px; max-width: 38px; }
+    .card-brand-mark img.is-on, .card-brand-mark .brand-other.is-on { display: block; }
+    .brand-other { font-size: .68rem; font-weight: 800; }
+    .card-iin-meta { display: block; margin-top: 4px; color: var(--muted); font-size: .75rem; font-weight: 500; }
+    .card-iin-meta.is-bad { color: #c0392b; }
+    .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .apps { display: flex; gap: 8px; margin: 8px 0 12px; flex-wrap: wrap; }
+    .apps img { height: 22px; width: auto; }
+    .qr-wrap { width: 168px; margin: 0 auto 10px; }
+    .qr-wrap img { width: 100%; border-radius: 12px; border: 1px solid var(--line); }
+    .bank-grid, .wallet-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+    .bank, .wallet {
+      border: 1.5px solid var(--line); border-radius: 10px; padding: 10px;
+      background: #fff; font-weight: 700; font-size: .82rem; cursor: pointer;
+    }
+    .bank.active, .wallet.active { border-color: var(--teal); }
+    .wallet { display: flex; align-items: center; gap: 8px; }
+    .wallet img { height: 20px; }
+    .error {
+      background: #fef2f2; color: #dc2626; border: 1px solid #fecaca;
+      border-radius: 10px; padding: 10px 12px; font-size: .82rem; margin-top: 10px;
+    }
+    .hint { color: var(--muted); font-size: .86rem; }
+    .pay-now {
+      width: 100%;
+      margin-top: 16px;
+      background: var(--teal);
+      color: #fff;
+      border: 0;
+      border-radius: 10px;
+      padding: 14px 18px;
+      font-weight: 800;
+      letter-spacing: .04em;
+      cursor: pointer;
+    }
+    .pay-now:disabled, .continue:disabled { opacity: .6; }
+    .pay-now[hidden], .pay-now.is-off { display: none !important; }
+    .foot {
+      flex-shrink: 0;
+      background: #fff;
+      border-top: 1px solid var(--line);
+      padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      z-index: 5;
+    }
+    .amt { font-size: 1.15rem; font-weight: 800; }
+    .view {
+      display: block; margin-top: 2px; border: 0; background: none;
+      color: var(--muted); font-size: .78rem; cursor: pointer; padding: 0;
+    }
+    .continue {
+      min-width: 168px;
+      background: var(--teal);
+      color: #fff;
+      border: 0;
+      border-radius: 10px;
+      padding: 14px 18px;
+      font-weight: 800;
+      letter-spacing: .04em;
+      cursor: pointer;
+    }
+    .details {
+      position: absolute; left: 12px; right: 12px; bottom: 84px;
+      background: #fff; border: 1px solid var(--line); border-radius: 14px;
+      padding: 14px; box-shadow: 0 12px 40px rgba(0,0,0,.12); z-index: 4;
+    }
+    .details div { display: flex; justify-content: space-between; margin: 6px 0; font-size: .86rem; }
+    .offer {
+      width: 100%; text-align: left; border: 1px solid var(--line);
+      background: #fff; border-radius: 10px; padding: 10px; margin: 6px 0; cursor: pointer;
+    }
+    .otp-overlay {
+      position: fixed; inset: 0; background: rgba(0,0,0,.45);
+      display: grid; place-items: center; z-index: 40; padding: 16px;
+    }
+    .otp-overlay[hidden] { display: none; }
+    .otp-modal {
+      width: min(360px, 100%); background: #fff; border-radius: 16px;
+      padding: 22px; text-align: center;
+    }
+    .otp-modal input {
+      width: 100%; border: 1.5px solid var(--line); border-radius: 10px;
+      padding: 12px; font-size: 1.2rem; letter-spacing: .28em; text-align: center; font-weight: 700;
+    }
+    .link {
+      display: block; width: 100%; margin-top: 8px; border: 0; background: none;
+      color: var(--teal); font-weight: 600; cursor: pointer; padding: 8px;
+    }
+  </style>
+</head>
+<body>
+  <div class="rzp-fx" id="rzpFx" hidden>
+    <div class="rzp-stage">
+      <div class="rzp-coin" id="rzpFxCoin">
+        <div class="ur-spin-ring" aria-hidden="true"></div>
+        <div class="ur-logo-wrap">
+          <img src="/assets/urbanrupee-logo.png?v=6" alt="Urbanrupee" />
+        </div>
+      </div>
+      <div class="rzp-check" id="rzpFxCheck" hidden>
+        <svg viewBox="0 0 24 24" fill="none"><path d="M5 12.5l4.2 4.2L19 7.5" stroke="#10847e" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+      <div class="rzp-fx-copy">
+        <h2 id="rzpFxTitle">Processing payment</h2>
+        <p id="rzpFxSub">Powered by Urbanrupee</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="phone" role="dialog" aria-label="Urbanrupee checkout">
+    <header class="hero">
+      <div class="hero-top">
+        <a class="back" href="/" aria-label="Back">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M15 5l-7 7 7 7" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </a>
+        <div class="brand">
+          <img src="/assets/urbanrupee-logo.png?v=6" alt="" />
+          Urbanrupee
+        </div>
+      </div>
+      <svg class="hero-art" viewBox="0 0 180 130" fill="none" aria-hidden="true">
+        <path d="M118 92h42v18H118z" fill="#0f5a53"/>
+        <path d="M124 70h30v22h-30z" fill="#fff" opacity=".9"/>
+        <path d="M130 58h18v12h-18z" fill="#0f5a53"/>
+        <circle cx="139" cy="52" r="7" fill="#fff"/>
+        <path d="M28 96h46l-6-28H34z" fill="#fff" opacity=".95"/>
+        <path d="M40 68h22l4 28H36z" fill="#d7ece9"/>
+        <path d="M48 58c0-6 5-10 11-10 4 0 8 2 10 6" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+        <path d="M86 100h18v8H86z" fill="#0f5a53"/>
+        <path d="M90 78h10v22H90z" fill="#fff"/>
+        <path d="M84 100h22l-4-16H88z" fill="#d7ece9"/>
+      </svg>
+    </header>
+
+    <main class="sheet">
+      <div class="sheet-head">
+        <div>
+          <h1>Payment Options</h1>
+          <p class="merchant">Urbanrupee</p>
+          <p class="chosen" id="chosenMethod"></p>
+        </div>
+        <span class="profile" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="8" r="3.2" stroke="currentColor" stroke-width="1.8"/><path d="M5 19c1.5-3.2 4-5 7-5s5.5 1.8 7 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        </span>
+      </div>
+
+      <div id="stepMethods">
+        <button type="button" class="opt" data-method="upi">
+          <span class="opt-ico"><svg viewBox="0 0 24 24" fill="none"><path d="M4 8h16M8 4v4m8-4v4M6 12h12v8H6z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span>
+          <span><strong>UPI</strong><small>Scan QR or enter UPI ID</small></span>
+          <span class="chev">›</span>
+        </button>
+        <button type="button" class="opt" data-method="card">
+          <span class="opt-ico"><svg viewBox="0 0 24 24" fill="none"><rect x="3" y="6" width="18" height="12" rx="2" stroke="currentColor" stroke-width="1.8"/><path d="M3 10h18" stroke="currentColor" stroke-width="1.8"/><path d="M7 15h4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span>
+          <span><strong>Cards</strong><small>Credit / Debit</small></span>
+          <span class="chev">›</span>
+        </button>
+        <button type="button" class="opt" data-method="netbanking">
+          <span class="opt-ico"><svg viewBox="0 0 24 24" fill="none"><path d="M4 10l8-5 8 5v9H4v-9z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M9 19v-5h6v5" stroke="currentColor" stroke-width="1.8"/></svg></span>
+          <span><strong>Netbanking</strong><small>All major banks</small></span>
+          <span class="chev">›</span>
+        </button>
+        <button type="button" class="opt" data-method="emi">
+          <span class="opt-ico"><svg viewBox="0 0 24 24" fill="none"><rect x="4" y="5" width="16" height="15" rx="2" stroke="currentColor" stroke-width="1.8"/><path d="M8 3v4M16 3v4M4 10h16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span>
+          <span><strong>EMI</strong><small>Save with EMI</small></span>
+          <span class="chev">›</span>
+        </button>
+        <button type="button" class="opt" data-method="wallet">
+          <span class="opt-ico"><svg viewBox="0 0 24 24" fill="none"><rect x="3" y="7" width="18" height="12" rx="2" stroke="currentColor" stroke-width="1.8"/><path d="M16 13h4V9h-4a2 2 0 000 4z" stroke="currentColor" stroke-width="1.8"/></svg></span>
+          <span><strong>Wallets</strong><small>Paytm, PhonePe &amp; more</small></span>
+          <span class="chev">›</span>
+        </button>
+        <button type="button" class="opt" data-method="paylater">
+          <span class="opt-ico"><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8" stroke="currentColor" stroke-width="1.8"/><path d="M12 8v4l3 2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span>
+          <span><strong>Pay later</strong><small>Easy checkout</small></span>
+          <span class="chev">›</span>
+        </button>
+      </div>
+
+      <div id="stepDetail">
+        <div class="panel" id="panel-upi" hidden>
+          <div class="qr-wrap"><img id="qrImage" alt="UPI QR" /></div>
+          <div class="apps">
+            <img src="/assets/logos/gpay.svg?v=3" alt="GPay" />
+            <img src="/assets/logos/phonepe.svg?v=3" alt="PhonePe" />
+            <img src="/assets/logos/paytm.png?v=4" alt="Paytm" height="22" />
+            <img src="/assets/logos/bhim.png?v=4" alt="BHIM" height="22" />
+          </div>
+          <label class="field">Enter UPI ID
+            <input id="vpaInput" type="text" placeholder="username@upi" />
+          </label>
+        </div>
+        <div class="panel" id="panel-card" hidden>
+          <label class="field">Name on card
+            <input id="cardName" type="text" placeholder="Name on card" />
+          </label>
+          <label class="field">Card number
+            <span class="card-number-wrap">
+              <input id="cardNumber" type="text" inputmode="numeric" maxlength="19" placeholder="Card number" autocomplete="cc-number" />
+              <span class="card-brand-mark">
+                <img id="brandVisa" src="/assets/logos/visa.svg" alt="" />
+                <img id="brandMastercard" src="/assets/logos/mastercard.svg" alt="" />
+                <img id="brandRupay" src="/assets/logos/rupay.svg" alt="" />
+                <span class="brand-other" id="brandOther"></span>
+              </span>
+            </span>
+            <small class="card-iin-meta" id="cardIinMeta"></small>
+          </label>
+          <div class="row2">
+            <label class="field">Expiry
+              <input id="cardExpiry" type="text" maxlength="5" placeholder="MM/YY" />
+            </label>
+            <label class="field">CVV
+              <input id="cardCvc" type="password" maxlength="4" placeholder="CVV" />
+            </label>
+          </div>
+        </div>
+        <div class="panel" id="panel-netbanking" hidden>
+          <div class="bank-grid">
+            <button type="button" class="bank active" data-bank="HDFC">HDFC</button>
+            <button type="button" class="bank" data-bank="ICIC">ICICI</button>
+            <button type="button" class="bank" data-bank="SBIN">SBI</button>
+            <button type="button" class="bank" data-bank="UTIB">Axis</button>
+          </div>
+          <label class="field">Other banks
+            <select id="bankSelect">
+              <option value="HDFC">HDFC Bank</option>
+              <option value="ICIC">ICICI Bank</option>
+              <option value="SBIN">SBI</option>
+              <option value="UTIB">Axis Bank</option>
+              <option value="KKBK">Kotak</option>
+            </select>
+          </label>
+        </div>
+        <div class="panel" id="panel-wallet" hidden>
+          <div class="wallet-grid">
+            <button type="button" class="wallet active" data-wallet="phonepe"><img src="/assets/logos/phonepe.svg?v=3" alt="" /> PhonePe</button>
+            <button type="button" class="wallet" data-wallet="paytm"><img src="/assets/logos/paytm.png?v=4" alt="Paytm" /></button>
+            <button type="button" class="wallet" data-wallet="gpay"><img src="/assets/logos/gpay.svg?v=3" alt="" /> GPay</button>
+            <button type="button" class="wallet" data-wallet="bhim"><img src="/assets/logos/bhim.png?v=4" alt="BHIM" /></button>
+          </div>
+        </div>
+        <div class="panel" id="panel-other" hidden>
+          <p class="hint" id="otherHint">Complete payment with this method.</p>
+        </div>
+        <button type="button" class="pay-now" id="payNowBtn">Pay ₹159.90</button>
+      </div>
+
+      <p class="error" id="payError" hidden></p>
+    </main>
+
+    <div class="details" id="detailsSheet" hidden>
+      <div><span>1 Item</span><strong id="detailAmt">₹159.90</strong></div>
+      <div><span>MRP</span><span id="mrpLabel">₹169.90</span></div>
+      <button type="button" class="offer" data-code="AXIS50" data-off="50"><strong>AXIS50 — ₹50 off</strong></button>
+      <button type="button" class="offer" data-code="URBAN10" data-off="10"><strong>URBAN10 — ₹10 off</strong></button>
+      <button type="button" class="link" id="removeCoupon" hidden>Remove coupon</button>
+    </div>
+
+    <footer class="foot">
+      <div>
+        <div class="amt" id="totalLabel">₹159.90</div>
+        <button type="button" class="view" id="viewDetails">View Details ⌃</button>
+      </div>
+      <button type="button" class="continue" id="continueBtn">CONTINUE</button>
+    </footer>
+  </div>
+
+  <div class="otp-overlay" id="otpOverlay" hidden>
+    <div class="otp-modal">
+      <img src="/assets/urbanrupee-logo.png?v=6" alt="Urbanrupee" style="height:28px;margin-bottom:10px;" />
+      <h2 style="margin:0 0 8px;font-size:1.1rem;">OTP Verification</h2>
+      <p id="otpHint" style="color:#6b7280;font-size:.86rem;">Razorpay is sending an OTP to the mobile number registered with this card.</p>
+      <div style="margin:8px 0;font-weight:700;" id="otpAmount">₹159.90</div>
+      <input id="otpInput" type="text" inputmode="numeric" maxlength="8" placeholder="Enter bank OTP" />
+      <p class="error" id="otpError" hidden></p>
+      <button type="button" class="continue" id="otpSubmit" style="width:100%;margin-top:10px;">Verify OTP &amp; Pay</button>
+      <button type="button" class="link" id="otpResend">Resend OTP</button>
+      <button type="button" class="link" id="otpCancel">Cancel</button>
+    </div>
+  </div>
+
+  <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+  <script src="/js/rzp-fx.js?v=3"></script>
+  <script>
+    (function () {
+      var params = new URLSearchParams(location.search);
+      var allowed = { upi: 1, card: 1, netbanking: 1, emi: 1, wallet: 1, paylater: 1 };
+      var method = String(params.get("method") || "upi");
+      if (!allowed[method]) method = "upi";
+      var customer = {
+        name: params.get("name") || "Test User",
+        email: params.get("email") || "test@example.com",
+        contact: String(params.get("phone") || "9999999999").replace(/\D/g, "").slice(-10),
+      };
+      var baseAmountInr = Number(params.get("amount") || "159.90");
+      if (!Number.isFinite(baseAmountInr) || baseAmountInr < 1) baseAmountInr = 159.9;
+      var amountInr = baseAmountInr;
+      var amountPaise = Math.round(amountInr * 100);
+      var appliedCoupon = null;
+      var pending = null;
+      var receiptPath = null;
+      var step = "methods";
+      var money = function (n) { return "₹" + Number(n).toFixed(2); };
+
+      function refreshAmounts() {
+        amountPaise = Math.round(amountInr * 100);
+        document.getElementById("totalLabel").textContent = money(amountInr);
+        document.getElementById("detailAmt").textContent = money(amountInr);
+        document.getElementById("mrpLabel").textContent = money(baseAmountInr + 10);
+        document.getElementById("otpAmount").textContent = money(amountInr);
+        document.getElementById("continueBtn").textContent = "CONTINUE";
+      }
+
+      function showError(msg) {
+        var el = document.getElementById("payError");
+        if (!msg) { el.hidden = true; el.textContent = ""; return; }
+        el.hidden = false;
+        el.textContent = msg;
+      }
+
+      function setMethod(m) {
+        method = allowed[m] ? m : "upi";
+        document.querySelectorAll(".opt").forEach(function (btn) {
+          var mine = btn.getAttribute("data-method") === method;
+          btn.hidden = !mine;
+          btn.classList.toggle("active", mine);
+        });
+      }
+
+      function methodLabel(m) {
+        return ({
+          upi: "UPI",
+          card: "Cards",
+          netbanking: "Netbanking",
+          emi: "EMI",
+          wallet: "Wallets",
+          paylater: "Pay later",
+        })[m] || "UPI";
+      }
+
+      document.querySelector(".back").addEventListener("click", function (e) {
+        e.preventDefault();
+        location.assign("/");
+      });
+      setMethod(method);
+      refreshAmounts();
+
+      document.getElementById("viewDetails").addEventListener("click", function () {
+        var el = document.getElementById("detailsSheet");
+        el.hidden = !el.hidden;
+      });
+      document.querySelectorAll(".offer").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          appliedCoupon = { code: btn.getAttribute("data-code"), off: Number(btn.getAttribute("data-off") || 0) };
+          amountInr = Math.max(1, Math.round((baseAmountInr - appliedCoupon.off) * 100) / 100);
+          pending = null;
+          document.getElementById("removeCoupon").hidden = false;
+          refreshAmounts();
+          document.getElementById("detailsSheet").hidden = true;
+        });
+      });
+      document.getElementById("removeCoupon").addEventListener("click", function () {
+        appliedCoupon = null;
+        amountInr = baseAmountInr;
+        pending = null;
+        this.hidden = true;
+        refreshAmounts();
+      });
+      document.querySelectorAll(".bank").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          document.querySelectorAll(".bank").forEach(function (b) { b.classList.remove("active"); });
+          btn.classList.add("active");
+          document.getElementById("bankSelect").value = btn.getAttribute("data-bank");
+        });
+      });
+      document.querySelectorAll(".wallet").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          document.querySelectorAll(".wallet").forEach(function (b) { b.classList.remove("active"); });
+          btn.classList.add("active");
+        });
+      });
+
+      var cardIin = { iin: "", valid: false, network: "", type: "", issuer: "" };
+      var cardIinTimer = null;
+      var cardIinReq = 0;
+      function clearCardBrand() {
+        ["brandVisa", "brandMastercard", "brandRupay"].forEach(function (id) {
+          var el = document.getElementById(id);
+          if (el) el.classList.remove("is-on");
+        });
+        var other = document.getElementById("brandOther");
+        if (other) { other.classList.remove("is-on"); other.textContent = ""; }
+      }
+      function showCardNetwork(network) {
+        clearCardBrand();
+        var key = String(network || "").toLowerCase().replace(/\s+/g, "");
+        if (key === "visa") document.getElementById("brandVisa").classList.add("is-on");
+        else if (key === "mastercard" || key === "master") document.getElementById("brandMastercard").classList.add("is-on");
+        else if (key === "rupay") document.getElementById("brandRupay").classList.add("is-on");
+        else if (network) {
+          var other = document.getElementById("brandOther");
+          other.textContent = network;
+          other.classList.add("is-on");
+        }
+      }
+      function setCardIinMeta(text, bad) {
+        var meta = document.getElementById("cardIinMeta");
+        meta.textContent = text || "";
+        meta.classList.toggle("is-bad", Boolean(bad));
+      }
+      async function lookupCardIin(num) {
+        var iin = String(num || "").replace(/\D/g, "").slice(0, 6);
+        if (iin.length < 6) {
+          cardIin = { iin: "", valid: false, network: "", type: "", issuer: "" };
+          clearCardBrand();
+          setCardIinMeta("");
+          return;
+        }
+        if (cardIin.iin === iin && cardIin.valid) return;
+        var req = ++cardIinReq;
+        setCardIinMeta("Checking card…");
+        try {
+          var data = await fetchJson("/api/razorpay/iin/" + encodeURIComponent(iin));
+          if (req !== cardIinReq) return;
+          cardIin = { iin: iin, valid: true, network: data.network || "", type: data.type || "", issuer: data.issuer_name || data.issuer_code || "" };
+          showCardNetwork(cardIin.network);
+          setCardIinMeta([cardIin.network, cardIin.issuer, cardIin.type].filter(Boolean).join(" · "));
+        } catch (err) {
+          if (req !== cardIinReq) return;
+          cardIin = { iin: iin, valid: false, network: "", type: "", issuer: "" };
+          clearCardBrand();
+          setCardIinMeta("This card is not recognised", true);
+        }
+      }
+      document.getElementById("cardNumber").addEventListener("input", function (e) {
+        var d = e.target.value.replace(/\D/g, "").slice(0, 19);
+        e.target.value = d.replace(/(\d{4})(?=\d)/g, "$1 ").trim();
+        if (cardIinTimer) clearTimeout(cardIinTimer);
+        if (d.length < 6) {
+          cardIinReq += 1;
+          cardIin = { iin: "", valid: false, network: "", type: "", issuer: "" };
+          clearCardBrand();
+          setCardIinMeta("");
+          return;
+        }
+        cardIinTimer = setTimeout(function () { lookupCardIin(d); }, 250);
+      });
+      document.getElementById("cardExpiry").addEventListener("input", function (e) {
+        var v = e.target.value.replace(/\D/g, "").slice(0, 4);
+        if (v.length >= 3) v = v.slice(0, 2) + "/" + v.slice(2);
+        e.target.value = v;
+      });
+
+      async function fetchJson(url, options) {
+        var res = await fetch(url, Object.assign({ cache: "no-store" }, options || {}));
+        var data = await res.json().catch(function () { return {}; });
+        if (!res.ok || data.status === "fail" || data.success === false) {
+          throw new Error(data.message || (data.error && data.error.description) || "Request failed");
+        }
+        return data;
+      }
+      async function createOrder() {
+        var data = await fetchJson("/api/razorpay/orders", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            amount: amountPaise,
+            name: customer.name,
+            email: customer.email,
+            contact: customer.contact,
+            notes: { purpose: "urbanrupee_checkout", preferredMethod: method },
+          }),
+        });
+        pending = {
+          merchantOrderId: data.merchantOrderId,
+          order_id: data.order_id || (data.order && data.order.id),
+          amount_paise: data.amount || amountPaise,
+          key_id: data.key_id,
+        };
+        return pending;
+      }
+      function paymentBody() {
+        var body = {
+          order_id: pending.order_id,
+          merchantOrderId: pending.merchantOrderId,
+          amount: pending.amount_paise,
+          email: customer.email,
+          contact: customer.contact,
+          method: method,
+        };
+        if (method === "netbanking") body.bank = "HDFC";
+        if (method === "wallet") body.wallet = "paytm";
+        return body;
+      }
+      async function playSuccessThenReceipt() {
+        showRzpFx("success", "Payment Successful", "Opening your Urbanrupee receipt");
+        await wait(1500);
+        location.replace(receiptPath);
+      }
+      async function finishIfCaptured(pay) {
+        if (!pay || !pay.receipt_path) return false;
+        receiptPath = pay.receipt_path;
+        await playSuccessThenReceipt();
+        return true;
+      }
+      function checkoutDisplay(body) {
+        var instruments = [];
+        if (body.method === "upi") instruments.push({ method: "upi" });
+        else if (body.method === "card") instruments.push({ method: "card" });
+        else if (body.method === "netbanking") instruments.push(body.bank ? { method: "netbanking", banks: [body.bank] } : { method: "netbanking" });
+        else if (body.method === "wallet") instruments.push(body.wallet ? { method: "wallet", wallets: [body.wallet] } : { method: "wallet" });
+        else if (body.method === "emi") instruments.push({ method: "emi" });
+        else if (body.method === "paylater") instruments.push({ method: "paylater" });
+        else instruments.push({ method: body.method || "upi" });
+        return { display: { blocks: { urban: { name: "Urbanrupee", instruments: instruments } }, sequence: ["block.urban"], preferences: { show_default_blocks: false } } };
+      }
+      function razorpayCreatePayment(payload) {
+        return new Promise(function (resolve, reject) {
+          if (typeof Razorpay !== "function") return reject(new Error("Razorpay Checkout failed to load"));
+          var rzp = new Razorpay({ key: pending.key_id, name: "Urbanrupee", image: "/assets/urbanrupee-logo.png?v=6", theme: { color: "#146e65" } });
+          var settled = false;
+          function done(fn, value) { if (settled) return; settled = true; fn(value); }
+          rzp.on("payment.success", function (resp) { done(resolve, resp); });
+          rzp.on("payment.error", function (resp) { done(reject, new Error((resp && resp.error && resp.error.description) || "Payment failed")); });
+          rzp.on("payment.failed", function (resp) { done(reject, new Error((resp && resp.error && resp.error.description) || "Payment failed")); });
+          try { rzp.createPayment(payload); } catch (err) { done(reject, err); }
+        });
+      }
+      function razorpayOpenCheckout(body) {
+        return new Promise(function (resolve, reject) {
+          if (typeof Razorpay !== "function") return reject(new Error("Razorpay Checkout failed to load"));
+          var needsRedirect = body.method === "netbanking" || body.method === "emi";
+          var options = {
+            key: pending.key_id,
+            amount: pending.amount_paise,
+            currency: "INR",
+            name: "Urbanrupee",
+            description: "Urbanrupee payment",
+            image: "/assets/urbanrupee-logo.png?v=6",
+            order_id: pending.order_id,
+            prefill: { name: customer.name, email: customer.email, contact: customer.contact, method: body.method },
+            notes: { merchantOrderId: pending.merchantOrderId },
+            theme: { color: "#146e65" },
+            config: checkoutDisplay(body),
+            handler: function (resp) { resolve(resp); },
+            modal: { ondismiss: function () { reject(Object.assign(new Error(""), { cancelled: true })); } },
+          };
+          if (needsRedirect) {
+            options.redirect = true;
+            options.callback_url = location.origin + "/api/razorpay/callback?merchantOrderId=" + encodeURIComponent(pending.merchantOrderId);
+          }
+          var rzp = new Razorpay(options);
+          rzp.on("payment.failed", function (resp) {
+            reject(new Error((resp && resp.error && resp.error.description) || "Payment failed"));
+          });
+          rzp.open();
+        });
+      }
+      async function verifyRazorpay(resp) {
+        return fetchJson("/api/razorpay/verify", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            razorpay_payment_id: resp.razorpay_payment_id,
+            razorpay_order_id: resp.razorpay_order_id,
+            razorpay_signature: resp.razorpay_signature,
+            merchantOrderId: pending.merchantOrderId,
+          }),
+        });
+      }
+      async function startPay(btn) {
+        showError("");
+        btn.disabled = true;
+        var old = btn.textContent;
+        btn.textContent = "PROCESSING…";
+        try {
+          await createOrder();
+          hideRzpFx();
+          var resp = await razorpayOpenCheckout(paymentBody());
+          var verified = await verifyRazorpay(resp);
+          await finishIfCaptured(verified);
+        } catch (err) {
+          hideRzpFx();
+          btn.disabled = false;
+          btn.textContent = old;
+          if (!err || err.cancelled || err.message === "Payment cancelled") {
+            location.assign("/");
+            return;
+          }
+          showError(err.message || "Payment failed");
+        }
+      }
+
+      document.getElementById("continueBtn").onclick = function () { startPay(this); };
+      (function openSelectedMethod() {
+        function go() { startPay(document.getElementById("continueBtn")); }
+        if (typeof Razorpay === "function") {
+          go();
+          return;
+        }
+        var tries = 0;
+        var timer = setInterval(function () {
+          tries += 1;
+          if (typeof Razorpay === "function" || tries > 40) {
+            clearInterval(timer);
+            go();
+          }
+        }, 50);
+      })();
+
+      document.getElementById("otpCancel").onclick = function () { document.getElementById("otpOverlay").hidden = true; };
+      document.getElementById("otpInput").addEventListener("input", function (e) {
+        e.target.value = e.target.value.replace(/\D/g, "").slice(0, 8);
+      });
+      document.getElementById("otpResend").onclick = async function () {
+        var err = document.getElementById("otpError");
+        if (!pending || !pending.payment_id) { err.hidden = false; err.textContent = "Start the card payment again"; return; }
+        try {
+          await fetchJson("/api/razorpay/otp/resend", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ payment_id: pending.payment_id }),
+          });
+          err.hidden = true;
+        } catch (ex) {
+          err.hidden = false;
+          err.textContent = ex.message || "Could not resend OTP";
+        }
+      };
+      document.getElementById("otpSubmit").onclick = async function () {
+        var otp = document.getElementById("otpInput").value.trim();
+        var err = document.getElementById("otpError");
+        if (!/^\d{4,8}$/.test(otp)) { err.hidden = false; err.textContent = "Enter the OTP sent to the card owner"; return; }
+        var btn = this;
+        btn.disabled = true;
+        try {
+          var data = await fetchJson("/api/razorpay/otp/submit", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              payment_id: pending && pending.payment_id,
+              order_id: pending && pending.order_id,
+              merchantOrderId: pending && pending.merchantOrderId,
+              otp: otp,
+            }),
+          });
+          document.getElementById("otpOverlay").hidden = true;
+          await finishIfCaptured(data);
+        } catch (ex) {
+          err.hidden = false;
+          err.textContent = ex.message || "OTP failed";
+          btn.disabled = false;
+        }
+      };
+    })();
+  </script>
+</body>
+</html>
